@@ -36,6 +36,12 @@ struct Settings {
     bool fileSink{false};
 };
 
+/**
+ * Changes one channel's threshold while the process runs.
+ * @return False for a channel outside the enum.
+ */
+[[nodiscard]] bool set_level(Channel channel, Level level) noexcept;
+
 /** Returns logging defaults with persistent output disabled. */
 [[nodiscard]] Settings defaults() noexcept;
 

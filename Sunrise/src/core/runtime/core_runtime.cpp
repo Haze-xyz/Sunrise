@@ -12,6 +12,7 @@
 
 #include "../../client/runtime/host/game_host_classification.h"
 #include "../../client/runtime/runtime.h"
+#include "../../mcp/mcp_runtime.h"
 #include "../../middleware/runtime/middleware_runtime.h"
 #include "../../server/runtime/server_runtime.h"
 #include "../../state/activity_sdk/generated_world/catalog_manifest.h"
@@ -202,6 +203,10 @@ bool initialize(void* module) noexcept {
         settings::shutdown();
         return false;
     }
+    // Optional layer: a failure is logged and never fails the boot.
+    if (!mcp::initialize(module)) {
+        log::write(log::Channel::core, log::Level::warn, "ev=mcp stage=initialize result=fail");
+    }
     g_initialized.store(true, std::memory_order_release);
     log::write(log::Channel::core, log::Level::info, "ev=initialize result=ok");
     log::write_elapsed(log::Channel::core, "ev=initialize phase=complete", startedTick, "ok");
@@ -214,6 +219,7 @@ bool shutdown() noexcept {
     if (!g_initialized.load(std::memory_order_acquire)) {
         return true;
     }
+    mcp::shutdown();
     if (!client::shutdown()) {
         // Server and State must remain valid while any Client hook is attached.
         return false;

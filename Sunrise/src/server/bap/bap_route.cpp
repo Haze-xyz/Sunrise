@@ -353,6 +353,19 @@ void arm_account_resync_everywhere() noexcept {
     }
 }
 
+/** Arms every active peer after a mutation no BAP request caused, and counts them. */
+std::size_t publish_local_account_mutation() noexcept {
+    const std::lock_guard lock(g_lock);
+    arm_account_resync_everywhere();
+    std::size_t armed = 0;
+    for (const auto& peer : g_sessions) {
+        if (peer.id != 0 && peer.authenticated && peer.queuez.family4Active) {
+            ++armed;
+        }
+    }
+    return armed;
+}
+
 /** Extends this peer's flyout hold, clearing a lapsed overlay first. */
 void arm_acquisition_presentation_hold(Session& session) noexcept {
     const std::uint64_t now = GetTickCount64();

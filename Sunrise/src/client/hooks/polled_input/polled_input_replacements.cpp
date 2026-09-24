@@ -13,6 +13,7 @@
 #include <intrin.h>
 
 #include "../../diagnostics/module_range.h"
+#include "../../../mcp/client/input/forced_keys.h"
 #include "runtime.h"
 
 namespace sunrise::client::hooks::polled_input {
@@ -37,7 +38,8 @@ std::atomic_uint32_t g_forcedKey{kNoForcedKey};
  */
 [[nodiscard]] bool is_forced(int virtualKey) noexcept {
     const std::uint32_t forced = g_forcedKey.load(std::memory_order_relaxed);
-    return forced != kNoForcedKey && static_cast<std::uint32_t>(virtualKey) == forced;
+    return (forced != kNoForcedKey && static_cast<std::uint32_t>(virtualKey) == forced)
+           || forced::is_held(virtualKey);
 }
 
 } // namespace

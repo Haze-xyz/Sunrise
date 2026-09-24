@@ -9,6 +9,7 @@
 
 #include "../../client/network/consumer.h"
 #include "../../core/logging/log.h"
+#include "../../mcp/mcp_runtime.h"
 #include "../activity/host_runtime.h"
 #include "../activity/mission/mission_script_runtime.h"
 #include "../bap/runtime.h"
@@ -142,6 +143,7 @@ void service(std::uint64_t now) noexcept {
     slice += timed_stage(Stage::host, "host", [now] { activity::host::service(now); });
     slice += timed_stage(Stage::mission, "mission", [now] { activity::mission::service(now); });
     slice += timed_stage(Stage::gameplay, "gameplay", [now] { gameplay::service(now); });
+    mcp::service(now);
     ++g_window.slices;
     g_window.overTick += slice > kTickMicroseconds ? 1U : 0U;
     g_window.worstSlice = (std::max)(g_window.worstSlice, slice);

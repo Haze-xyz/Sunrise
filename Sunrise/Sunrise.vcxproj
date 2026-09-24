@@ -2219,5 +2219,10 @@
     <ClInclude Include="src\server\ui\activity_host\activity_host_sdk_actor_sequences.h" />
     <ClInclude Include="src\state\build_data\items\quest_initialization.h" />
   </ItemGroup>
+  <!-- The MCP layer: every file under src\mcp, so it can grow without touching this list. -->
+  <ItemGroup>
+    <ClCompile Include="src\mcp\**\*.cpp" />
+    <ClInclude Include="src\mcp\**\*.h" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

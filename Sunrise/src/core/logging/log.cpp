@@ -195,6 +195,17 @@ void early(std::string_view event) noexcept {
     g_writers.fetch_sub(1, std::memory_order_acq_rel);
 }
 
+/** Changes one channel's threshold while the process runs. */
+bool set_level(Channel channel, Level level) noexcept {
+    const auto index = static_cast<std::size_t>(channel);
+    if (index >= g_log.levels.size()) {
+        return false;
+    }
+    // The thresholds are atomic because every writer reads them, so a change needs no lock.
+    g_log.levels[index].store(level, std::memory_order_relaxed);
+    return true;
+}
+
 /** Reports whether an event would be emitted, so callers can skip the cost of building one. */
 bool accepts(Channel channel, Level level) noexcept {
     const std::shared_lock lock(g_log.lock);

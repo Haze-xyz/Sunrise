@@ -6,6 +6,7 @@
 
 #include "../../../../core/ui/layout/layout.h"
 #include "../../../../core/ui/runtime/ui_visibility_runtime.h"
+#include "../../../../mcp/mcp_runtime.h"
 #include "../../../ui/mission_launch/mission_launch_art.h"
 #include "../../cursor/runtime.h"
 #include "../../inactivity/inactivity_override.h"
@@ -326,6 +327,7 @@ void present(IDXGISwapChain* swapChain) noexcept {
         framed = true;
     }
     ReleaseSRWLockExclusive(&g_rendererLock);
+    mcp::on_frame();
 
     if (framed) {
         // The timeout hold enters game code, so it runs only after the renderer lock is gone.

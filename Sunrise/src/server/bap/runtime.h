@@ -393,4 +393,11 @@ cancel_activity_host_incident(const state::activity::SessionBinding& binding) no
 /** Wipes every connection-owned nonce and transform buffer. */
 void shutdown() noexcept;
 
+/**
+ * Arms every authenticated peer for a full account refresh after a mutation no BAP request caused.
+ * Takes the session lock, so the caller must hold no State lock.
+ * @return Peers armed. Zero means no client is connected to hear it.
+ */
+[[nodiscard]] std::size_t publish_local_account_mutation() noexcept;
+
 } // namespace sunrise::server::bap
